@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menentukan Pilihan Masa Depanmu - Tes Minat Karier Anne Roe</title>
+    
+    <!-- PWA / Web APK Meta Tags untuk Android & iOS -->
+    <meta name="theme-color" content="#7C3AED">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ArahKarier">
+    <meta name="application-name" content="ArahKarier">
+    <meta name="description" content="Aplikasi Tes Minat Karier Siswa SMA berdasarkan Teori Anne Roe">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+    <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="">
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js untuk Grafik Oktagon / Radar -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- html2canvas & jsPDF untuk Ekspor Kartu Hasil ke PNG & PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- SheetJS (xlsx) untuk Ekspor Laporan Excel Admin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        neu: {
+                            base: '#EDE9F8',
+                            light: '#FFFFFF',
+                            dark: '#CEC6E4',
+                            primary: '#7C3AED',
+                            primaryLight: '#9F67FF',
+                            accent: '#5B21B6',
+                            text: '#2E2344',
+                            muted: '#6B5E82'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Sistem Desain Neumorphism Ungu Muda & Putih */
+        :root {
+            --bg-base: #EDE9F8;
+            --shadow-light: #FFFFFF;
+            --shadow-dark: #CEC6E4;
+            --primary: #7C3AED;
+            --primary-soft: #EDE9FE;
+            --text-main: #2E2344;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Kartu Neumorphism Timbul (Extruded) */
+        .neu-card {
+            background: #EDE9F8;
+            border-radius: 24px;
+            box-shadow: 9px 9px 18px var(--shadow-dark), 
+                        -9px -9px 18px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .neu-card-white {
+            background: linear-gradient(145deg, #ffffff, #f3effc);
+            border-radius: 24px;
+            box-shadow: 8px 8px 18px var(--shadow-dark), 
+                        -8px -8px 18px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        /* Elemen Neumorphism Cekung (Inset / Pressed) */
+        .neu-inset {
+            background: #E6E0F5;
+            border-radius: 16px;
+            box-shadow: inset 5px 5px 10px var(--shadow-dark), 
+                        inset -5px -5px 10px var(--shadow-light);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Tombol Neumorphism */
+        .neu-btn {
+            background: #EDE9F8;
+            border-radius: 16px;
+            box-shadow: 5px 5px 10px var(--shadow-dark), 
+                        -5px -5px 10px var(--shadow-light);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .neu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 7px 7px 14px var(--shadow-dark), 
+                        -7px -7px 14px var(--shadow-light);
+        }
+
+        .neu-btn:active, .neu-btn.active {
+            transform: translateY(0);
+            box-shadow: inset 4px 4px 8px var(--shadow-dark), 
+                        inset -4px -4px 8px var(--shadow-light);
+            color: #6D28D9;
+            font-weight: 700;
+        }
+
+        /* Tombol Utama Ungu Aksen */
+        .neu-btn-primary {
+            background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+            color: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 6px 6px 14px rgba(109, 40, 217, 0.32), 
+                        -4px -4px 12px #FFFFFF;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .neu-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 8px 8px 18px rgba(109, 40, 217, 0.42), 
+                        -4px -4px 12px #FFFFFF;
+        }
+
+        .neu-btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Tombol Pilihan Skala Likert */
+        .likert-option {
+            background: #EDE9F8;
+            border-radius: 16px;
+            box-shadow: 5px 5px 10px var(--shadow-dark), 
+                        -5px -5px 10px var(--shadow-light);
+            transition: all 0.18s ease;
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+        }
+
+        .likert-option:hover {
+            border-color: #A78BFA;
+        }
+
+        .likert-option.selected {
+            background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+            color: #FFFFFF;
+            box-shadow: inset 3px 3px 6px rgba(35, 10, 80, 0.4),
+                        4px 4px 10px var(--shadow-dark);
+            border-color: #C4B5FD;
+        }
+
+        .likert-option.selected .likert-badge {
+            background: #FFFFFF;
+            color: #6D28D9;
+        }
+
+        /* Scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #EDE9F8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C4B5FD;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8B5CF6;
+        }
+
+        /* Transisi View */
+        .view-section {
+            animation: fadeSlideIn 0.35s ease-out forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header / Navigasi Utama -->
+    <header class="sticky top-0 z-40 px-4 py-3 bg-[#EDE9F8]/90 backdrop-blur-md border-b border-white/60">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+            <!-- Brand / Logo -->
+            <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl neu-btn flex items-center justify-center text-purple-700 group-hover:scale-105 transition-transform">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-base sm:text-lg text-purple-950 leading-tight block">
+                        ArahKarier<span class="text-purple-600">.id</span>
+                    </span>
+                    <span class="text-[11px] font-medium text-purple-700/80 hidden sm:block">
+                        Teori Minat Okupasi Anne Roe
+                    </span>
+                </div>
+            </button>
+
+            <!-- Status Koneksi & Sinkronisasi (Hybrid Offline-First) -->
+            <div class="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full neu-inset text-xs font-medium">
+                <span id="network-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="network-label" class="text-purple-900">Online</span>
+                <span id="pending-sync-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                    0 Tertunda
+                </span>
+            </div>
+
+            <!-- Tombol Install Web APK (Muncul otomatis jika browser mendukung) -->
+            <button id="btn-install-pwa" onclick="installPWA()" class="hidden neu-btn-primary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 shadow-md">
+                <i data-lucide="smartphone-charging" class="w-4 h-4"></i>
+                <span>Install App</span>
+            </button>
+
+            <!-- Menu Navigasi Desktop -->
+            <nav class="hidden md:flex items-center gap-2">
+                <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-link neu-btn px-4 py-2 text-sm font-semibold text-purple-900 flex items-center gap-2">
+                    <i data-lucide="home" class="w-4 h-4"></i> Beranda
+                </button>
+                <button onclick="navigateTo('tes')" data-nav="tes" class="nav-link neu-btn px-4 py-2 text-sm font-semibold text-purple-900 flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> Tes Minat
+                </button>
+                <button onclick="navigateTo('teori')" data-nav="teori" class="nav-link neu-btn px-4 py-2 text-sm font-semibold text-purple-900 flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Teori
+                </button>
+                <button onclick="navigateTo('tentang')" data-nav="tentang" class="nav-link neu-btn px-4 py-2 text-sm font-semibold text-purple-900 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4"></i> Tentang
+                </button>
+                <button onclick="navigateTo('profil')" data-nav="profil" class="nav-link neu-btn px-4 py-2 text-sm font-semibold text-purple-900 flex items-center gap-2">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i> Profil
+                </button>
+            </nav>
+
+            <!-- Tombol Menu Mobile -->
+            <div class="flex items-center gap-2 md:hidden">
+                <div id="mobile-net-indicator" class="w-3 h-3 rounded-full bg-emerald-500" title="Status Koneksi"></div>
+                <button onclick="toggleMobileMenu()" class="neu-btn p-2.5 text-purple-900" aria-label="Buka Menu">
+                    <i id="mobile-menu-icon" data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawer Menu Mobile -->
+        <div id="mobile-drawer" class="hidden md:hidden mt-3 pt-3 border-t border-white/60">
+            <div class="grid grid-cols-2 gap-2.5 pb-2">
+                <button onclick="navigateTo('beranda'); toggleMobileMenu()" data-nav="beranda" class="nav-link neu-btn p-3 text-sm font-semibold text-purple-900 flex items-center justify-center gap-2">
+                    <i data-lucide="home" class="w-4 h-4"></i> Beranda
+                </button>
+                <button onclick="navigateTo('tes'); toggleMobileMenu()" data-nav="tes" class="nav-link neu-btn p-3 text-sm font-semibold text-purple-900 flex items-center justify-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> Tes Minat
+                </button>
+                <button onclick="navigateTo('teori'); toggleMobileMenu()" data-nav="teori" class="nav-link neu-btn p-3 text-sm font-semibold text-purple-900 flex items-center justify-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Teori
+                </button>
+                <button onclick="navigateTo('tentang'); toggleMobileMenu()" data-nav="tentang" class="nav-link neu-btn p-3 text-sm font-semibold text-purple-900 flex items-center justify-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4"></i> Tentang
+                </button>
+                <button onclick="navigateTo('profil'); toggleMobileMenu()" data-nav="profil" class="nav-link neu-btn p-3 text-sm font-semibold text-purple-900 col-span-2 flex items-center justify-center gap-2">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i> Profil & Riwayat / Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama Aplikasi -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- =========================================================
+             VIEW 1: BERANDA (Halaman Utama & Video Pengantar)
+             ========================================================= -->
+        <section id="view-beranda" class="view-section space-y-8">
+            <!-- Hero Section -->
+            <div class="neu-card-white p-6 sm:p-10 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full neu-inset text-xs font-bold text-purple-700 tracking-wide uppercase">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            Asesmen Minat Karier Siswa SMA
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-purple-950 leading-tight">
+                            Menentukan Pilihan <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600">Masa Depanmu</span>
+                        </h1>
+                        <p class="text-base sm:text-lg text-purple-900/80 leading-relaxed">
+                            Mengenali minat dan kecenderungan pilihan karier siswa SMA secara ilmiah menggunakan pendekatan klasifikasi 8 kelompok okupasi dari <strong>Teori Anne Roe</strong>. Temukan rekomendasi mata pelajaran pilihan & jurusan kuliah yang paling selaras dengan dirimu.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <button onclick="navigateTo('tes')" class="neu-btn-primary px-7 py-4 font-bold text-base flex items-center gap-2.5">
+                                <i data-lucide="play-circle" class="w-5 h-5"></i>
+                                Mulai Tes Minat Sekarang
+                            </button>
+                            <button onclick="navigateTo('teori')" class="neu-btn px-6 py-4 font-bold text-sm text-purple-900 flex items-center gap-2">
+                                <i data-lucide="layers" class="w-4 h-4 text-purple-600"></i>
+                                Pelajari 8 Dimensi Okupasi
+                            </button>
+                            <button id="hero-install-pwa" onclick="installPWA()" class="hidden neu-btn px-5 py-4 font-bold text-sm text-purple-800 flex items-center gap-2 border-purple-300">
+                                <i data-lucide="download-cloud" class="w-4 h-4 text-purple-600"></i>
+                                Pasang Aplikasi di HP
+                            </button>
+                        </div>
+
+                        <!-- Statistik Ringkas -->
+                        <div class="grid grid-cols-3 gap-3 pt-4">
+                            <div class="neu-inset p-3.5 text-center">
+                                <div class="font-display font-extrabold text-xl sm:text-2xl text-purple-700">8</div>
+                                <div class="text-xs font-medium text-purple-900/75">Kelompok Okupasi</div>
+                            </div>
+                            <div class="neu-inset p-3.5 text-center">
+                                <div class="font-display font-extrabold text-xl sm:text-2xl text-purple-700">38</div>
+                                <div class="text-xs font-medium text-purple-900/75">Butir Pernyataan</div>
+                            </div>
+                            <div class="neu-inset p-3.5 text-center">
+                                <div class="font-display font-extrabold text-xl sm:text-2xl text-purple-700">100%</div>
+                                <div class="text-xs font-medium text-purple-900/75">Offline & Online</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pemutar Video Pengantar Google Drive -->
+                    <div class="lg:col-span-5">
+                        <div class="neu-card p-4 space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                                    <i data-lucide="video" class="w-4 h-4 text-purple-600"></i>
+                                    Video Pengantar Pemilihan Karier
+                                </span>
+                                <a href="https://drive.google.com/file/d/1s5glO60oGuj1YvHwbfMm9UjaC3sM8qDx/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-purple-600 hover:underline flex items-center gap-1">
+                                    Buka di Drive <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                            <div class="relative w-full aspect-video rounded-2xl overflow-hidden neu-inset bg-purple-950/10">
+                                <iframe 
+                                    src="https://drive.google.com/file/d/1s5glO60oGuj1YvHwbfMm9UjaC3sM8qDx/preview" 
+                                    class="w-full h-full border-0" 
+                                    allow="autoplay; fullscreen"
+                                    title="Video Pengantar Menentukan Pilihan Masa Depanmu">
+                                </iframe>
+                            </div>
+                            <p class="text-xs text-purple-800/75 px-1 leading-relaxed">
+                                Tonton video pengantar di atas sebelum memulai pengerjaan instrumen Skala Likert untuk memahami cara mengenali potensi karier Anda.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alur Penggunaan Aplikasi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="neu-card p-6 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-purple-700 font-display font-extrabold text-lg">
+                        01
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-purple-950">Isi Biodata & Pernyataan</h3>
+                    <p class="text-sm text-purple-900/75 leading-relaxed">
+                        Lengkapi identitas siswa (Nama, Kelas, Sekolah) dan jawab 38 butir pernyataan menggunakan Skala Likert 4 poin secara jujur sesuai kecenderungan dirimu.
+                    </p>
+                </div>
+                <div class="neu-card p-6 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-purple-700 font-display font-extrabold text-lg">
+                        02
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-purple-950">Analisis Grafik Oktagon</h3>
+                    <p class="text-sm text-purple-900/75 leading-relaxed">
+                        Sistem menghitung skor rata-rata dan total per dimensi (termasuk skoring terbalik untuk butir unfavorable) lalu memetakannya dalam grafik oktagon interaktif.
+                    </p>
+                </div>
+                <div class="neu-card p-6 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-purple-700 font-display font-extrabold text-lg">
+                        03
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-purple-950">Rekomendasi Jurusan & Cetak</h3>
+                    <p class="text-sm text-purple-900/75 leading-relaxed">
+                        Dapatkan 3 profil minat dominan beserta rekomendasi mata pelajaran Kurikulum Merdeka dan program studi kuliah. Unduh hasil dalam format PNG atau PDF.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: TES MINAT (Biodata, Kuis Likert & Hasil Oktagon)
+             ========================================================= -->
+        <section id="view-tes" class="view-section hidden space-y-6">
+            
+            <!-- STEP A: Form Identitas Siswa -->
+            <div id="quiz-intro-card" class="neu-card-white p-6 sm:p-8 max-w-3xl mx-auto space-y-6">
+                <div class="border-b border-purple-200/70 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Langkah 1 dari 2</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-purple-950 mt-1">
+                        Identitas Peserta & Petunjuk Pengisian
+                    </h2>
+                </div>
+
+                <!-- Petunjuk Skala Likert -->
+                <div class="neu-inset p-4 sm:p-5 space-y-3 text-sm text-purple-950">
+                    <div class="font-bold flex items-center gap-2 text-purple-800">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                        Petunjuk Pengisian Instrumen:
+                    </div>
+                    <p class="leading-relaxed text-purple-900/85">
+                        Bacalah setiap pernyataan dengan saksama, kemudian pilih satu dari empat tingkat kesetujuan yang paling menggambarkan diri Anda (tanpa pilihan netral):
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                        <div class="bg-white/70 rounded-xl p-2.5 text-center border border-white">
+                            <span class="font-extrabold text-purple-700 block">SS</span>
+                            <span class="text-xs text-purple-900">Sangat Setuju</span>
+                        </div>
+                        <div class="bg-white/70 rounded-xl p-2.5 text-center border border-white">
+                            <span class="font-extrabold text-purple-700 block">S</span>
+                            <span class="text-xs text-purple-900">Setuju</span>
+                        </div>
+                        <div class="bg-white/70 rounded-xl p-2.5 text-center border border-white">
+                            <span class="font-extrabold text-purple-700 block">TS</span>
+                            <span class="text-xs text-purple-900">Tidak Setuju</span>
+                        </div>
+                        <div class="bg-white/70 rounded-xl p-2.5 text-center border border-white">
+                            <span class="font-extrabold text-purple-700 block">STS</span>
+                            <span class="text-xs text-purple-900">Sangat Tidak Setuju</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Input Biodata -->
+                <form id="student-form" onsubmit="startQuiz(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-purple-900 mb-1.5 ml-1">Nama Lengkap Siswa *</label>
+                            <input type="text" id="input-nama" required placeholder="Contoh: Rania Putri Maharani"
+                                class="w-full px-4 py-3.5 neu-inset text-sm font-medium text-purple-950 placeholder-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-purple-900 mb-1.5 ml-1">NISN / Nomor Absen</label>
+                            <input type="text" id="input-nisn" placeholder="Contoh: 0081234567"
+                                class="w-full px-4 py-3.5 neu-inset text-sm font-medium text-purple-950 placeholder-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-purple-900 mb-1.5 ml-1">Kelas *</label>
+                            <select id="input-kelas" required
+                                class="w-full px-4 py-3.5 neu-inset text-sm font-medium text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="">-- Pilih Tingkat Kelas --</option>
+                                <option value="X (Sepuluh)">Kelas X (Sepuluh)</option>
+                                <option value="XI (Sebelas)">Kelas XI (Sebelas)</option>
+                                <option value="XII (Dua Belas)">Kelas XII (Dua Belas)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-purple-900 mb-1.5 ml-1">Asal Sekolah (SMA/MA) *</label>
+                            <input type="text" id="input-sekolah" required placeholder="Contoh: SMA Negeri 1 Yogyakarta"
+                                class="w-full px-4 py-3.5 neu-inset text-sm font-medium text-purple-950 placeholder-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="fillDemoAnswers()" class="neu-btn px-4 py-3 text-xs font-semibold text-purple-800 flex items-center gap-1.5" title="Isi otomatis untuk pengujian cepat">
+                            <i data-lucide="wand-2" class="w-4 h-4 text-purple-600"></i> Mode Simulasi Cepat
+                        </button>
+                        <button type="submit" class="neu-btn-primary px-8 py-3.5 font-bold text-sm flex items-center gap-2 ml-auto">
+                            Mulai Menjawab Pernyataan <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STEP B: Lembar Kuis Interaktif -->
+            <div id="quiz-active-card" class="hidden max-w-4xl mx-auto space-y-6">
+                <!-- Progress Bar & Navigasi Dimensi -->
+                <div class="neu-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span id="quiz-dimension-badge" class="px-3 py-1 rounded-full bg-purple-600 text-white text-xs font-bold">
+                                Dimensi 1 / 8: Service (Pelayanan)
+                            </span>
+                            <p id="quiz-student-banner" class="text-xs font-medium text-purple-800 mt-1.5"></p>
+                        </div>
+                        <div class="text-right">
+                            <span id="quiz-progress-text" class="font-display font-extrabold text-lg text-purple-900">0 / 38</span>
+                            <span class="text-xs text-purple-700 block">Terjawab</span>
+                        </div>
+                    </div>
+
+                    <!-- Bar Progres -->
+                    <div class="w-full h-3.5 neu-inset rounded-full overflow-hidden p-0.5">
+                        <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Stepper 8 Dimensi -->
+                    <div id="dimension-pills" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                </div>
+
+                <!-- Daftar Pernyataan pada Dimensi Aktif -->
+                <div id="questions-container" class="space-y-4"></div>
+
+                <!-- Navigasi Halaman Dimensi -->
+                <div class="neu-card p-4 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" id="btn-prev-dim" onclick="prevDimension()" class="neu-btn px-5 py-3 text-sm font-bold text-purple-900 flex items-center gap-2 disabled:opacity-40">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Sebelumnya
+                    </button>
+
+                    <div class="text-xs text-purple-800 font-medium text-center">
+                        Pastikan seluruh pernyataan pada bagian ini terisi
+                    </div>
+
+                    <button type="button" id="btn-next-dim" onclick="nextDimension()" class="neu-btn-primary px-6 py-3 text-sm font-bold flex items-center gap-2">
+                        Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+
+                    <button type="button" id="btn-submit-quiz" onclick="submitQuiz()" class="hidden neu-btn-primary px-7 py-3 text-sm font-bold flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Lihat Hasil Analisis
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP C: Kartu Hasil Skoring & Grafik Oktagon -->
+            <div id="quiz-result-section" class="hidden max-w-5xl mx-auto space-y-6">
+                
+                <!-- Action Bar: Cetak PDF, Unduh PNG, Share, Ulangi Tes -->
+                <div class="neu-card p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-sm font-bold text-purple-950">
+                        <i data-lucide="award" class="w-5 h-5 text-purple-600"></i>
+                        Laporan Hasil Asesmen Minat Karier
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="exportResultPNG()" class="neu-btn px-4 py-2.5 text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-4 h-4 text-purple-600"></i> Unduh PNG
+                        </button>
+                        <button onclick="exportResultPDF()" class="neu-btn px-4 py-2.5 text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                            <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i> Cetak PDF
+                        </button>
+                        <button onclick="shareResult()" class="neu-btn px-4 py-2.5 text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                            <i data-lucide="share-2" class="w-4 h-4 text-indigo-600"></i> Bagikan Hasil
+                        </button>
+                        <button onclick="resetQuiz()" class="neu-btn-primary px-4 py-2.5 text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tes Ulang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AREA KARTU HASIL YANG DAPAT DIEKSPOR KE PNG / PDF -->
+                <div id="printable-result-card" class="neu-card-white p-6 sm:p-10 space-y-8">
+                    <!-- Kop Kartu Hasil -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-purple-200/80 pb-6">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
+                                PROFIL MINAT OKUPASI ANNE ROE
+                            </div>
+                            <h2 id="res-nama" class="font-display text-2xl sm:text-3xl font-extrabold text-purple-950">Nama Siswa</h2>
+                            <p id="res-meta" class="text-sm text-purple-800/80 mt-1">Kelas • Sekolah • Tanggal Tes</p>
+                        </div>
+                        <div class="neu-inset px-5 py-3 text-left sm:text-right">
+                            <span class="text-[11px] font-bold uppercase text-purple-600 block">Minat Karier Utama</span>
+                            <span id="res-top-badge" class="font-display font-extrabold text-lg text-purple-950">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Grid Grafik Oktagon & 3 Dimensi Tertinggi -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Grafik Oktagon (8 Sisi) -->
+                        <div class="lg:col-span-6 neu-card p-5 flex flex-col items-center">
+                            <h3 class="font-display font-bold text-base text-purple-950 mb-1">Grafik Oktagon 8 Dimensi Okupasi</h3>
+                            <p class="text-xs text-purple-800/75 mb-4 text-center">Perbandingan skor rata-rata (skala 1.00 – 4.00) pada setiap kelompok</p>
+                            <div class="w-full max-w-[360px] aspect-square relative">
+                                <canvas id="octagonChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Top 3 Profil Minat Dominan & Rekomendasi Jurusan -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <h3 class="font-display font-bold text-lg text-purple-950 flex items-center gap-2">
+                                <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
+                                3 Kelompok Okupasi Tertinggi & Arah Studi
+                            </h3>
+                            <div id="top-dimensions-container" class="space-y-3.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Rincian Lengkap 8 Dimensi -->
+                    <div class="space-y-3">
+                        <h3 class="font-display font-bold text-base text-purple-950">Rincian Skor Lengkap Seluruh Dimensi</h3>
+                        <div class="overflow-x-auto neu-inset p-3 rounded-2xl">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="border-b border-purple-200 text-purple-900">
+                                        <th class="py-2.5 px-3 font-bold">Peringkat</th>
+                                        <th class="py-2.5 px-3 font-bold">Kelompok Okupasi</th>
+                                        <th class="py-2.5 px-3 font-bold text-center">Jumlah Butir</th>
+                                        <th class="py-2.5 px-3 font-bold text-center">Skor Total</th>
+                                        <th class="py-2.5 px-3 font-bold text-center">Rata-rata (1–4)</th>
+                                        <th class="py-2.5 px-3 font-bold">Rekomendasi Mapel SMA</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="res-table-body" class="divide-y divide-purple-200/50 text-purple-950"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: TEORI ANNE ROE (Penjelasan & Pemetaan Jurusan)
+             ========================================================= -->
+        <section id="view-teori" class="view-section hidden space-y-8">
+            <div class="neu-card-white p-6 sm:p-8 space-y-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Landasan Konseptual</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-purple-950">
+                    Teori Pemilihan Karier Anne Roe
+                </h2>
+                <p class="text-sm sm:text-base text-purple-900/85 leading-relaxed">
+                    <strong>Anne Roe (1956)</strong> adalah seorang psikolog klinis yang mengembangkan teori perkembangan karier berdasarkan kebutuhan psikologis individu (mengacu pada hierarki kebutuhan Maslow) serta pola interaksi sosial masa kecil. Roe mengklasifikasikan dunia kerja ke dalam <strong>8 kelompok okupasi utama</strong> yang tersusun melingkar (oktagon) berdasarkan kedekatan interaksi interpersonal dan orientasi aktivitasnya.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div class="neu-inset p-4 rounded-2xl">
+                        <h4 class="font-bold text-sm text-purple-900 mb-1">1. Orientasi Pada Manusia (Person-Oriented)</h4>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Mencakup kelompok <em>Service</em>, <em>Business Contact</em>, <em>Organization</em>, dan <em>General Culture</em>. Individu cenderung menyukai pekerjaan yang melibatkan komunikasi, persuasi, kepemimpinan, dan pelayanan sosial.
+                        </p>
+                    </div>
+                    <div class="neu-inset p-4 rounded-2xl">
+                        <h4 class="font-bold text-sm text-purple-900 mb-1">2. Orientasi Non-Manusia (Non-Person Oriented)</h4>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Mencakup kelompok <em>Technology</em>, <em>Outdoors</em>, <em>Science</em>, dan sebagian <em>Arts & Entertainment</em>. Individu lebih tertarik bekerja dengan benda, mesin, alam, eksperimen ilmiah, atau eksplorasi ide kreatif.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid 8 Kartu Pemetaan Kelompok Okupasi -->
+            <div class="space-y-4">
+                <h3 class="font-display text-xl font-extrabold text-purple-950 px-1">
+                    Pemetaan 8 Kelompok Okupasi untuk Siswa SMA (Kurikulum Merdeka)
+                </h3>
+                <div id="teori-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: TENTANG APLIKASI & PANDUAN HOSTING/APPS SCRIPT
+             ========================================================= -->
+        <section id="view-tentang" class="view-section hidden space-y-6">
+            <div class="neu-card-white p-6 sm:p-8 space-y-5">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Spesifikasi & Arsitektur Sistem</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-purple-950">
+                    Tentang Aplikasi "Menentukan Pilihan Masa Depanmu"
+                </h2>
+                <p class="text-sm sm:text-base text-purple-900/85 leading-relaxed">
+                    Aplikasi ini dirancang khusus untuk membantu siswa Sekolah Menengah Atas (SMA/MA) dalam mengenali kecenderungan minat dan arah karier secara mandiri, cepat, dan terukur menggunakan instrumen Skala Likert 4 poin berbasis Teori Anne Roe.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+                    <div class="neu-card p-5 space-y-2">
+                        <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-purple-700">
+                            <i data-lucide="smartphone" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-sm text-purple-950">Single-File & Responsif</h4>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Seluruh antarmuka dan logika skoring dikemas dalam satu file mandiri (<code>index.html</code>) dengan desain Neumorphism ungu muda yang nyaman di smartphone maupun desktop.
+                        </p>
+                    </div>
+                    <div class="neu-card p-5 space-y-2">
+                        <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-purple-700">
+                            <i data-lucide="wifi-off" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-sm text-purple-950">Mode Hybrid Offline-First</h4>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Tetap berfungsi penuh saat sekolah/siswa tidak memiliki koneksi internet menggunakan <code>localStorage</code>, dan otomatis menyinkronkan data ke Google Sheets saat kembali online.
+                        </p>
+                    </div>
+                    <div class="neu-card p-5 space-y-2">
+                        <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-purple-700">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-sm text-purple-950">Integrasi Sheets & Ekspor .xlsx</h4>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Terhubung ke REST API Google Apps Script serta menyediakan dasbor guru BK/Admin untuk rekapitulasi dan unduh laporan Excel (<code>.xlsx</code>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panduan Integrasi Google Apps Script (Untuk Guru BK / Admin) -->
+            <div class="neu-card p-6 sm:p-8 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-purple-950">
+                            Kode Backend Google Apps Script (Opsional untuk Sinkronisasi Cloud)
+                        </h3>
+                        <p class="text-xs text-purple-800/80">
+                            Salin skrip berikut ke Google Sheets &rarr; Ekstensi &rarr; Apps Script, deploy sebagai Web App (Akses: Anyone), lalu tempel URL-nya pada menu <strong>Profil &rarr; Mode Admin</strong>.
+                        </p>
+                    </div>
+                    <button onclick="copyAppsScript()" class="neu-btn px-4 py-2.5 text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4 text-purple-600"></i> Salin Kode Apps Script
+                    </button>
+                </div>
+
+                <pre id="apps-script-code" class="neu-inset p-4 rounded-2xl text-xs font-mono text-purple-950 overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "ID", "Timestamp", "Nama", "NISN", "Kelas", "Sekolah",
+      "Top 1", "Top 2", "Top 3",
+      "Service", "Business Contact", "Organization", "Technology",
+      "Outdoors", "Science", "General Culture", "Arts & Entertainment"
+    ]);
+  }
+  
+  sheet.appendRow([
+    data.id, data.timestamp, data.nama, data.nisn, data.kelas, data.sekolah,
+    data.top1, data.top2, data.top3,
+    data.scores.Service, data.scores["Business Contact"], data.scores.Organization,
+    data.scores.Technology, data.scores.Outdoors, data.scores.Science,
+    data.scores["General Culture"], data.scores["Arts and Entertainment"]
+  ]);
+  
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok", total: Math.max(0, rows.length - 1) }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: PROFIL & DASBOR ADMIN (Riwayat Lokal, Sync & Ekspor Excel)
+             ========================================================= -->
+        <section id="view-profil" class="view-section hidden space-y-6">
+            
+            <!-- Switcher Tab Siswa vs Admin -->
+            <div class="neu-card p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl neu-inset flex items-center justify-center text-purple-700">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-purple-950">Profil Peserta & Manajemen Data</h2>
+                        <p class="text-xs text-purple-800/80">Lihat riwayat tes tersimpan di perangkat atau kelola data sebagai Guru BK / Admin</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="tab-btn-siswa" onclick="switchProfileTab('siswa')" class="neu-btn active px-4 py-2.5 text-xs font-bold">
+                        Riwayat Siswa
+                    </button>
+                    <button id="tab-btn-admin" onclick="switchProfileTab('admin')" class="neu-btn px-4 py-2.5 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="shield" class="w-3.5 h-3.5 text-purple-600"></i> Dasbor Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: RIWAYAT HASIL TES DI PERANGKAT INI -->
+            <div id="profile-tab-siswa" class="space-y-4">
+                <div id="student-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- TAB 2: DASBOR ADMIN & GURU BK -->
+            <div id="profile-tab-admin" class="hidden space-y-6">
+                
+                <!-- Panel Login Admin Sederhana -->
+                <div id="admin-login-box" class="neu-card-white p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
+                    <div class="w-14 h-14 rounded-2xl neu-inset mx-auto flex items-center justify-center text-purple-700">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-extrabold text-xl text-purple-950">Akses Dasbor Admin / Guru BK</h3>
+                    <p class="text-xs text-purple-800/80">
+                        Masukkan PIN Admin untuk melihat rekapitulasi seluruh siswa, mengonfigurasi Google Sheets, dan mengekspor laporan <code>.xlsx</code>. (PIN Default: <strong>123456</strong>)
+                    </p>
+                    <form onsubmit="unlockAdmin(event)" class="space-y-3">
+                        <input type="password" id="admin-pin-input" placeholder="Masukkan PIN (123456)" required
+                            class="w-full px-4 py-3 neu-inset text-center font-bold tracking-widest text-purple-950 focus:outline-none">
+                        <button type="submit" class="w-full neu-btn-primary py-3 font-bold text-sm">
+                            Buka Dasbor Admin
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Konten Dasbor Admin Terbuka -->
+                <div id="admin-dashboard-content" class="hidden space-y-6">
+                    <!-- Konfigurasi Endpoint Google Apps Script -->
+                    <div class="neu-card p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="font-display font-bold text-sm text-purple-950 flex items-center gap-2">
+                                <i data-lucide="cloud" class="w-4 h-4 text-purple-600"></i>
+                                Konfigurasi Endpoint REST API Google Apps Script
+                            </h4>
+                            <button onclick="lockAdmin()" class="text-xs font-semibold text-rose-600 hover:underline">
+                                Kunci Dasbor
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="flex-grow px-4 py-2.5 neu-inset text-xs font-medium text-purple-950 focus:outline-none">
+                            <button onclick="saveGasUrl()" class="neu-btn px-4 py-2.5 text-xs font-bold text-purple-900">
+                                Simpan URL
+                            </button>
+                            <button onclick="syncPendingData()" class="neu-btn-primary px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkronkan Sekarang
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Statistik Ringkas Admin -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="neu-card p-4">
+                            <span class="text-xs text-purple-800/75 font-medium">Total Responden</span>
+                            <div id="admin-stat-total" class="font-display font-extrabold text-2xl text-purple-950 mt-1">0</div>
+                        </div>
+                        <div class="neu-card p-4">
+                            <span class="text-xs text-purple-800/75 font-medium">Tersinkron Cloud</span>
+                            <div id="admin-stat-synced" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">0</div>
+                        </div>
+                        <div class="neu-card p-4">
+                            <span class="text-xs text-purple-800/75 font-medium">Antrean Offline</span>
+                            <div id="admin-stat-pending" class="font-display font-extrabold text-2xl text-amber-600 mt-1">0</div>
+                        </div>
+                        <div class="neu-card p-4">
+                            <span class="text-xs text-purple-800/75 font-medium">Minat Terpopuler</span>
+                            <div id="admin-stat-popular" class="font-display font-extrabold text-base text-purple-700 mt-1 truncate">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Ekspor Excel (.xlsx) -->
+                    <div class="neu-card-white p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5 flex-grow">
+                                <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama, sekolah, atau minat..."
+                                    class="px-4 py-2.5 neu-inset text-xs font-medium text-purple-950 w-full sm:w-64 focus:outline-none">
+                                <select id="admin-filter-kelas" onchange="renderAdminTable()"
+                                    class="px-3 py-2.5 neu-inset text-xs font-medium text-purple-950 focus:outline-none">
+                                    <option value="">Semua Kelas</option>
+                                    <option value="X (Sepuluh)">Kelas X</option>
+                                    <option value="XI (Sebelas)">Kelas XI</option>
+                                    <option value="XII (Dua Belas)">Kelas XII</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="exportAdminExcel()" class="neu-btn-primary px-4 py-2.5 text-xs font-bold flex items-center gap-1.5">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor Rekap (.xlsx)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Data Admin -->
+                        <div class="overflow-x-auto neu-inset p-3 rounded-2xl">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-purple-200 text-purple-900">
+                                        <th class="py-2.5 px-2 font-bold">Nama Siswa</th>
+                                        <th class="py-2.5 px-2 font-bold">Kelas / Sekolah</th>
+                                        <th class="py-2.5 px-2 font-bold">Top 1 Minat</th>
+                                        <th class="py-2.5 px-2 font-bold">Top 2 Minat</th>
+                                        <th class="py-2.5 px-2 font-bold text-center">Status Sync</th>
+                                        <th class="py-2.5 px-2 font-bold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-table-body" class="divide-y divide-purple-200/50 text-purple-950"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-6 px-4 border-t border-white/60 text-center text-xs text-purple-900/75">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p class="font-semibold">
+                &copy; 2026 Menentukan Pilihan Masa Depanmu — Instrumen Minat Karier Teori Anne Roe
+            </p>
+            <p>
+                Arsitektur Single-File SPA • Penyimpanan Hybrid Offline-First
+            </p>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT: DATA BANK SOAL, LOGIKA SKORING, CHART & EKSPOR
+         ========================================================= -->
+    <script>
+        /**
+         * 1. DATA BANK SOAL & PEMETAAN OKUPASI ANNE ROE
+         * Menggunakan exact butir pernyataan dari dokumen spesifikasi Anda.
+         * type: 'fav' (Favorable: SS=4, S=3, TS=2, STS=1)
+         * type: 'unfav' (Unfavorable / Reverse Scoring: SS=1, S=2, TS=3, STS=4)
+         */
+        const ANNE_ROE_DIMENSIONS = [
+            {
+                id: "Service",
+                name: "Service (Pelayanan)",
+                shortName: "Service",
+                focus: "Membantu, melayani, merawat, dan berinteraksi langsung untuk kesejahteraan orang lain.",
+                smaSubjects: "Sosiologi, Psikologi/BK, Biologi, Bahasa Inggris",
+                majors: [
+                    "Bimbingan dan Konseling (BK)",
+                    "Psikologi & Ilmu Kesejahteraan Sosial",
+                    "Ilmu Keperawatan & Kebidanan",
+                    "Pariwisata & Perhotelan"
+                ],
+                items: [
+                    { text: "Menjadi guru, konselor, atau tenaga pelayanan merupakan bidang pekerjaan yang menarik bagi saya.", type: "fav" },
+                    { text: "Saya tidak tertarik memilih pekerjaan di bidang pelayanan.", type: "unfav" }
+                ]
+            },
+            {
+                id: "Business Contact",
+                name: "Business Contact (Kontak Bisnis)",
+                shortName: "Business Contact",
+                focus: "Memengaruhi, membujuk, menjual produk/jasa, promosi, dan menjalin relasi pelanggan.",
+                smaSubjects: "Ekonomi, Kewirausahaan (PKWU), Bahasa Inggris, Matematika",
+                majors: [
+                    "Manajemen Pemasaran / Bisnis Digital",
+                    "Ilmu Komunikasi (Public Relations / Periklanan)",
+                    "Kewirausahaan (Entrepreneurship)"
+                ],
+                items: [
+                    { text: "Saya tertarik bekerja di bidang penjualan atau pemasaran.", type: "fav" },
+                    { text: "Saya ingin bekerja di bidang promosi atau pemasaran produk.", type: "fav" },
+                    { text: "Bekerja menawarkan produk kepada orang lain bukan bidang yang ingin saya pilih.", type: "unfav" },
+                    { text: "Saya tidak tertarik bekerja di bidang yang berhubungan dengan pemasaran.", type: "unfav" },
+                    { text: "Saya tidak berminat memilih pekerjaan yang mengharuskan saya berhubungan dengan pelanggan.", type: "unfav" }
+                ]
+            },
+            {
+                id: "Organization",
+                name: "Organization (Organisasi)",
+                shortName: "Organization",
+                focus: "Memimpin, mengelola, mengoordinasikan tim, administrasi, dan pengambilan keputusan.",
+                smaSubjects: "Ekonomi, Sosiologi, PPKn, Matematika Tingkat Lanjut",
+                majors: [
+                    "Manajemen & Administrasi Bisnis",
+                    "Akuntansi & Ilmu Ekonomi",
+                    "Administrasi Publik / Pemerintahan",
+                    "Ilmu Hukum"
+                ],
+                items: [
+                    { text: "Saya ingin memiliki pekerjaan yang memberikan kesempatan untuk menjadi pemimpin.", type: "fav" },
+                    { text: "Menjadi manajer atau koordinator merupakan pilihan pekerjaan yang menarik bagi saya.", type: "fav" },
+                    { text: "Saya kurang tertarik bekerja di bidang yang mengharuskan saya mengatur orang lain.", type: "unfav" },
+                    { text: "Saya lebih tertarik pada pekerjaan yang tidak berhubungan dengan pengelolaan organisasi.", type: "unfav" },
+                    { text: "Saya kurang tertarik menjalani pekerjaan yang mengharuskan saya mengambil keputusan untuk kelompok.", type: "unfav" }
+                ]
+            },
+            {
+                id: "Technology",
+                name: "Technology (Teknologi)",
+                shortName: "Technology",
+                focus: "Merancang, merakit, mengoperasikan, memperbaiki mesin, perangkat elektronik, dan sistem TI.",
+                smaSubjects: "Informatika, Fisika, Matematika Tingkat Lanjut",
+                majors: [
+                    "Teknik Informatika / Ilmu Komputer",
+                    "Sistem Informasi",
+                    "Teknik Elektro, Teknik Mesin, Teknik Sipil, & Teknik Industri"
+                ],
+                items: [
+                    { text: "Saya tertarik memilih pekerjaan yang berhubungan dengan teknologi.", type: "fav" },
+                    { text: "Saya ingin bekerja di bidang teknik atau perakitan alat elektronik.", type: "fav" },
+                    { text: "Saya tertarik berkarier di bidang teknologi informasi atau pengembangan aplikasi.", type: "fav" },
+                    { text: "Pekerjaan yang berkaitan dengan teknologi bukan bidang yang ingin saya tekuni.", type: "unfav" },
+                    { text: "Saya kurang berminat memilih pekerjaan yang berhubungan dengan mesin atau peralatan elektronik.", type: "unfav" },
+                    { text: "Saya kurang tertarik berkarier di bidang teknologi.", type: "unfav" }
+                ]
+            },
+            {
+                id: "Outdoors",
+                name: "Outdoors (Luar Ruangan)",
+                shortName: "Outdoors",
+                focus: "Bekerja di alam terbuka, mengelola sumber daya alam, pertanian, peternakan, dan lingkungan.",
+                smaSubjects: "Biologi, Geografi, Kimia",
+                majors: [
+                    "Agroteknologi, Agribisnis, & Kehutanan",
+                    "Peternakan, Perikanan, & Ilmu Kelautan",
+                    "Teknik Lingkungan & Teknik Geologi"
+                ],
+                items: [
+                    { text: "Menjadi petani, peneliti lingkungan, atau pekerja konservasi merupakan pilihan pekerjaan yang menarik.", type: "fav" },
+                    { text: "Saya tidak ingin berkarier di bidang pertanian, perkebunan, atau perikanan.", type: "unfav" },
+                    { text: "Saya lebih tertarik pada pekerjaan yang dilakukan di dalam ruangan daripada di alam terbuka.", type: "unfav" }
+                ]
+            },
+            {
+                id: "Science",
+                name: "Science (Ilmu Pengetahuan)",
+                shortName: "Science",
+                focus: "Melakukan penelitian, observasi, eksperimen laboratorium, dan analisis ilmiah secara teliti.",
+                smaSubjects: "Biologi, Kimia, Fisika, Matematika Tingkat Lanjut",
+                majors: [
+                    "Pendidikan Dokter, Farmasi, & Gizi",
+                    "Biologi, Kimia, Fisika, & Matematika Murni",
+                    "Bioteknologi & Statistika"
+                ],
+                items: [
+                    { text: "Saya lebih tertarik pada pekerjaan yang dilakukan di dalam ruangan daripada di alam terbuka.", type: "fav" },
+                    { text: "Saya tertarik bekerja di bidang penelitian atau ilmu pengetahuan.", type: "fav" },
+                    { text: "Saya tertarik memiliki pekerjaan yang berkaitan dengan ilmu pengetahuan.", type: "fav" },
+                    { text: "Saya kurang tertarik bekerja di bidang yang mengharuskan saya melakukan percobaan.", type: "unfav" },
+                    { text: "Saya kurang berminat memilih pekerjaan yang membutuhkan pengamatan dan ketelitian.", type: "unfav" },
+                    { text: "Saya tidak tertarik berkarier di bidang penelitian atau ilmu pengetahuan.", type: "unfav" }
+                ]
+            },
+            {
+                id: "General Culture",
+                name: "General Culture (Budaya Umum)",
+                shortName: "General Culture",
+                focus: "Menulis, menyampaikan informasi, komunikasi massa, bahasa, dan kajian humaniora.",
+                smaSubjects: "Bahasa Indonesia, Bahasa Inggris, Sejarah, Sosiologi, Antropologi",
+                majors: [
+                    "Ilmu Komunikasi & Jurnalistik",
+                    "Sastra & Pendidikan Bahasa",
+                    "Hubungan Internasional & Ilmu Politik",
+                    "Sejarah & Arkeologi"
+                ],
+                items: [
+                    { text: "Saya tertarik memilih pekerjaan yang berhubungan dengan menulis dan menyampaikan informasi.", type: "fav" },
+                    { text: "Saya ingin bekerja di bidang yang berkaitan dengan berita dan informasi.", type: "fav" },
+                    { text: "Menjadi penulis, reporter, atau penyiar merupakan pilihan karier yang menarik bagi saya.", type: "fav" },
+                    { text: "Pekerjaan yang berhubungan dengan penulisan bukan bidang yang ingin saya pilih.", type: "unfav" },
+                    { text: "Saya kurang berminat memilih pekerjaan yang mengharuskan saya menyampaikan informasi kepada orang lain.", type: "unfav" },
+                    { text: "Saya tidak tertarik bekerja di bidang media dan komunikasi.", type: "unfav" }
+                ]
+            },
+            {
+                id: "Arts and Entertainment",
+                name: "Arts and Entertainment (Seni & Hiburan)",
+                shortName: "Arts & Ent.",
+                focus: "Menciptakan karya kreatif, desain visual, estetika, pertunjukan, dan hiburan.",
+                smaSubjects: "Seni Budaya (Seni Rupa/Musik/Tari/Teater), Informatika (Multimedia), Prakarya",
+                majors: [
+                    "Desain Komunikasi Visual (DKV)",
+                    "Desain Interior & Arsitektur",
+                    "Film, Televisi, & Animasi",
+                    "Seni Rupa, Kriya, & Seni Pertunjukan"
+                ],
+                items: [
+                    { text: "Saya tertarik bekerja di bidang seni atau pembuatan karya kreatif.", type: "fav" },
+                    { text: "Saya ingin bekerja di bidang desain grafis atau desain media sosial.", type: "fav" },
+                    { text: "Saya tertarik mengembangkan karier di bidang yang membutuhkan ide kreatif.", type: "fav" },
+                    { text: "Pekerjaan di bidang seni bukan pilihan karier yang saya inginkan.", type: "unfav" },
+                    { text: "Saya kurang berminat memilih pekerjaan yang membutuhkan kreativitas.", type: "unfav" },
+                    { text: "Saya tidak tertarik berkarier di bidang seni, desain, atau hiburan.", type: "unfav" }
+                ]
+            }
+        ];
+
+        // Ratakan daftar pertanyaan dengan indeks global
+        const ALL_QUESTIONS = [];
+        ANNE_ROE_DIMENSIONS.forEach((dim, dimIdx) => {
+            dim.items.forEach((item, itemIdx) => {
+                ALL_QUESTIONS.push({
+                    globalIndex: ALL_QUESTIONS.length,
+                    dimIndex: dimIdx,
+                    dimId: dim.id,
+                    dimName: dim.name,
+                    text: item.text,
+                    type: item.type
+                });
+            });
+        });
+
+        // State Aplikasi
+        const STORAGE_KEY_RESULTS = "anne_roe_results_v1";
+        const STORAGE_KEY_GAS_URL = "anne_roe_gas_url_v1";
+        let currentDimIndex = 0;
+        let userAnswers = {}; // { globalIndex: 'SS' | 'S' | 'TS' | 'STS' }
+        let currentStudent = null;
+        let activeResultRecord = null;
+        let octagonChartInstance = null;
+        let isAdminUnlocked = false;
+        let deferredInstallPrompt = null;
+
+        /**
+         * 1B. INISIALISASI PWA (WEB APK MANIFEST, ICON & SERVICE WORKER OFFLINE)
+         */
+        function initPWAFeatures() {
+            // Buat ikon SVG kustom tema ungu & putih untuk ikon aplikasi layar utama
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <defs>
+                    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#8B5CF6"/>
+                        <stop offset="100%" stop-color="#5B21B6"/>
+                    </linearGradient>
+                </defs>
+                <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+                <circle cx="256" cy="256" r="150" fill="none" stroke="#FFFFFF" stroke-width="26" opacity="0.9"/>
+                <polygon points="256,130 302,256 256,382 210,256" fill="#FFFFFF"/>
+                <circle cx="256" cy="256" r="24" fill="#6D28D9"/>
+            </svg>`;
+            const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+            document.getElementById("pwa-favicon").href = iconUrl;
+            document.getElementById("pwa-apple-icon").href = iconUrl;
+
+            // Buat Web App Manifest dinamis agar browser mengenali aplikasi sebagai Web APK
+            const manifestObj = {
+                name: "Menentukan Pilihan Masa Depanmu - Anne Roe",
+                short_name: "ArahKarier",
+                description: "Aplikasi Asesmen Minat & Pilihan Karier Siswa SMA (Teori Anne Roe)",
+                start_url: window.location.href,
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#EDE9F8",
+                theme_color: "#7C3AED",
+                icons: [
+                    { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+
+            // Tangkap event instalasi PWA dari Chrome/Edge/Android
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                document.getElementById("btn-install-pwa")?.classList.remove("hidden");
+                document.getElementById("hero-install-pwa")?.classList.remove("hidden");
+            });
+
+            window.addEventListener("appinstalled", () => {
+                deferredInstallPrompt = null;
+                document.getElementById("btn-install-pwa")?.classList.add("hidden");
+                document.getElementById("hero-install-pwa")?.classList.add("hidden");
+                showToast("Aplikasi ArahKarier berhasil terpasang di perangkat Anda!", "success");
+            });
+
+            // Daftarkan Service Worker inline untuk caching offline penuh (bila protokol mendukung)
+            if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+                const swCode = `
+                    const CACHE_NAME = 'arahkarier-anne-roe-v1';
+                    self.addEventListener('install', (event) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (event) => {
+                        event.waitUntil(clients.claim());
+                    });
+                    self.addEventListener('fetch', (event) => {
+                        if (event.request.method !== 'GET') return;
+                        event.respondWith(
+                            fetch(event.request)
+                                .then((response) => {
+                                    const resClone = response.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
+                                    return response;
+                                })
+                                .catch(() => caches.match(event.request))
+                        );
+                    });
+                `;
+                try {
+                    const swBlob = new Blob([swCode], { type: "application/javascript" });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (e) {}
+            }
+        }
+
+        async function installPWA() {
+            if (!deferredInstallPrompt) {
+                showToast("Untuk memasang sebagai aplikasi di HP: buka menu browser (⋮ atau Share) lalu pilih 'Tambahkan ke Layar Utama / Install App'.", "info");
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === "accepted") {
+                deferredInstallPrompt = null;
+            }
+        }
+
+        /**
+         * 2. INISIALISASI SAAT HALAMAN DIMUAT
+         */
+        window.addEventListener("DOMContentLoaded", () => {
+            initPWAFeatures();
+            lucide.createIcons();
+            renderTeoriCards();
+            updateNetworkStatus();
+            renderStudentHistory();
+            
+            // Event listener status jaringan online/offline
+            window.addEventListener("online", () => {
+                updateNetworkStatus();
+                syncPendingData(true);
+            });
+            window.addEventListener("offline", updateNetworkStatus);
+
+            // Set default nav aktif
+            navigateTo("beranda");
+        });
+
+        /**
+         * 3. SISTEM NOTIFIKASI TOAST (Pengganti alert())
+         */
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const colors = {
+                success: "border-emerald-400 text-emerald-950 bg-emerald-50/95",
+                error: "border-rose-400 text-rose-950 bg-rose-50/95",
+                warning: "border-amber-400 text-amber-950 bg-amber-50/95",
+                info: "border-purple-400 text-purple-950 bg-white/95"
+            };
+
+            const icons = {
+                success: "check-circle",
+                error: "alert-circle",
+                warning: "alert-triangle",
+                info: "info"
+            };
+
+            toast.className = `pointer-events-auto p-4 rounded-2xl shadow-lg border backdrop-blur-md flex items-start gap-3 transition-all duration-300 transform translate-y-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                <div class="text-xs sm:text-sm font-semibold leading-snug">${message}</div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        /**
+         * 4. NAVIGASI SINGLE-PAGE APPLICATION (SPA)
+         */
+        function navigateTo(viewId) {
+            document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-link").forEach(btn => {
+                if (btn.dataset.nav === viewId) {
+                    btn.classList.add("active");
+                } else {
+                    btn.classList.remove("active");
+                }
+            });
+
+            if (viewId === "profil") {
+                renderStudentHistory();
+                if (isAdminUnlocked) renderAdminDashboard();
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function toggleMobileMenu() {
+            const drawer = document.getElementById("mobile-drawer");
+            drawer.classList.toggle("hidden");
+        }
+
+        /**
+         * 5. LOGIKA KUIS SKALA LIKERT 4 POIN
+         */
+        function startQuiz(e) {
+            e.preventDefault();
+            const nama = document.getElementById("input-nama").value.trim();
+            const nisn = document.getElementById("input-nisn").value.trim() || "-";
+            const kelas = document.getElementById("input-kelas").value;
+            const sekolah = document.getElementById("input-sekolah").value.trim();
+
+            if (!nama || !kelas || !sekolah) {
+                showToast("Mohon lengkapi Nama, Kelas, dan Asal Sekolah terlebih dahulu.", "warning");
+                return;
+            }
+
+            currentStudent = { nama, nisn, kelas, sekolah };
+            currentDimIndex = 0;
+
+            document.getElementById("quiz-intro-card").classList.add("hidden");
+            document.getElementById("quiz-result-section").classList.add("hidden");
+            document.getElementById("quiz-active-card").classList.remove("hidden");
+
+            document.getElementById("quiz-student-banner").textContent = `${nama} • Kelas ${kelas} • ${sekolah}`;
+            renderDimensionQuestions();
+        }
+
+        // Mode Simulasi Cepat untuk Pengujian Guru/Siswa
+        function fillDemoAnswers() {
+            document.getElementById("input-nama").value = "Anindya Kirana";
+            document.getElementById("input-nisn").value = "0089123456";
+            document.getElementById("input-kelas").value = "XI (Sebelas)";
+            document.getElementById("input-sekolah").value = "SMA Negeri 3 Yogyakarta";
+
+            const choices = ["SS", "S", "TS", "STS"];
+            ALL_QUESTIONS.forEach((q) => {
+                // Simulasikan kecenderungan tinggi pada Technology, Science, & Arts
+                if (["Technology", "Science", "Arts and Entertainment"].includes(q.dimId)) {
+                    userAnswers[q.globalIndex] = q.type === "fav" ? "SS" : "STS";
+                } else {
+                    userAnswers[q.globalIndex] = choices[Math.floor(Math.random() * choices.length)];
+                }
+            });
+
+            showToast("Data simulasi berhasil diisi! Klik 'Mulai Menjawab Pernyataan' untuk meninjau.", "success");
+        }
+
+        function renderDimensionQuestions() {
+            const dim = ANNE_ROE_DIMENSIONS[currentDimIndex];
+            const dimQuestions = ALL_QUESTIONS.filter(q => q.dimIndex === currentDimIndex);
+
+            document.getElementById("quiz-dimension-badge").textContent = `Dimensi ${currentDimIndex + 1} / 8: ${dim.name}`;
+            updateQuizProgress();
+
+            // Render Stepper Pills
+            const pillsContainer = document.getElementById("dimension-pills");
+            pillsContainer.innerHTML = ANNE_ROE_DIMENSIONS.map((d, idx) => {
+                const dQs = ALL_QUESTIONS.filter(q => q.dimIndex === idx);
+                const isDone = dQs.every(q => userAnswers[q.globalIndex]);
+                const isCurrent = idx === currentDimIndex;
+                
+                let pillClass = "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ";
+                if (isCurrent) {
+                    pillClass += "bg-purple-700 text-white shadow-md";
+                } else if (isDone) {
+                    pillClass += "bg-emerald-100 text-emerald-800 border border-emerald-300";
+                } else {
+                    pillClass += "neu-inset text-purple-800/70";
+                }
+
+                return `<button type="button" onclick="jumpToDimension(${idx})" class="${pillClass}">${idx + 1}. ${d.shortName}</button>`;
+            }).join("");
+
+            // Render Butir Pertanyaan
+            const container = document.getElementById("questions-container");
+            const scaleOptions = [
+                { code: "SS", label: "Sangat Setuju" },
+                { code: "S", label: "Setuju" },
+                { code: "TS", label: "Tidak Setuju" },
+                { code: "STS", label: "Sangat Tidak Setuju" }
+            ];
+
+            container.innerHTML = dimQuestions.map((q, localIdx) => {
+                const selectedVal = userAnswers[q.globalIndex] || "";
+                return `
+                    <div class="neu-card-white p-5 sm:p-6 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl neu-inset flex items-center justify-center font-display font-extrabold text-xs text-purple-800 shrink-0">
+                                ${q.globalIndex + 1}
+                            </span>
+                            <p class="font-semibold text-sm sm:text-base text-purple-950 leading-relaxed pt-1">
+                                ${q.text}
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                            ${scaleOptions.map(opt => `
+                                <button type="button" 
+                                    onclick="selectAnswer(${q.globalIndex}, '${opt.code}')"
+                                    class="likert-option p-3 text-left flex items-center gap-2.5 ${selectedVal === opt.code ? 'selected' : ''}">
+                                    <span class="likert-badge w-8 h-8 rounded-lg bg-white/80 text-purple-800 font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                                        ${opt.code}
+                                    </span>
+                                    <span class="text-xs font-semibold leading-tight">${opt.label}</span>
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Atur tombol navigasi
+            document.getElementById("btn-prev-dim").disabled = currentDimIndex === 0;
+            const isLast = currentDimIndex === ANNE_ROE_DIMENSIONS.length - 1;
+            document.getElementById("btn-next-dim").classList.toggle("hidden", isLast);
+            document.getElementById("btn-submit-quiz").classList.toggle("hidden", !isLast);
+
+            lucide.createIcons();
+        }
+
+        function selectAnswer(globalIndex, code) {
+            userAnswers[globalIndex] = code;
+            renderDimensionQuestions();
+        }
+
+        function updateQuizProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const totalCount = ALL_QUESTIONS.length;
+            const pct = Math.round((answeredCount / totalCount) * 100);
+
+            document.getElementById("quiz-progress-text").textContent = `${answeredCount} / ${totalCount}`;
+            document.getElementById("quiz-progress-bar").style.width = `${pct}%`;
+        }
+
+        function jumpToDimension(idx) {
+            currentDimIndex = idx;
+            renderDimensionQuestions();
+            window.scrollTo({ top: 100, behavior: "smooth" });
+        }
+
+        function prevDimension() {
+            if (currentDimIndex > 0) {
+                currentDimIndex--;
+                renderDimensionQuestions();
+                window.scrollTo({ top: 100, behavior: "smooth" });
+            }
+        }
+
+        function nextDimension() {
+            const dimQuestions = ALL_QUESTIONS.filter(q => q.dimIndex === currentDimIndex);
+            const unanswered = dimQuestions.filter(q => !userAnswers[q.globalIndex]);
+            if (unanswered.length > 0) {
+                showToast(`Masih ada ${unanswered.length} pernyataan yang belum dijawab pada bagian ini.`, "warning");
+                return;
+            }
+            if (currentDimIndex < ANNE_ROE_DIMENSIONS.length - 1) {
+                currentDimIndex++;
+                renderDimensionQuestions();
+                window.scrollTo({ top: 100, behavior: "smooth" });
+            }
+        }
+
+        /**
+         * 6. ALGORITMA SKORING ANNE ROE (Favorable & Unfavorable + Normalisasi Rata-rata)
+         */
+        function calculateScoreValue(answerCode, itemType) {
+            const favMap = { SS: 4, S: 3, TS: 2, STS: 1 };
+            const unfavMap = { STS: 4, TS: 3, S: 2, SS: 1 };
+            return itemType === "fav" ? favMap[answerCode] : unfavMap[answerCode];
+        }
+
+        function submitQuiz() {
+            const totalUnanswered = ALL_QUESTIONS.filter(q => !userAnswers[q.globalIndex]);
+            if (totalUnanswered.length > 0) {
+                showToast(`Harap lengkapi seluruh pernyataan (${totalUnanswered.length} butir belum terisi).`, "warning");
+                // Lompat ke dimensi pertama yang belum lengkap
+                currentDimIndex = totalUnanswered[0].dimIndex;
+                renderDimensionQuestions();
+                return;
+            }
+
+            // Hitung skor per dimensi
+            const dimensionResults = ANNE_ROE_DIMENSIONS.map((dim, dimIdx) => {
+                const dimQs = ALL_QUESTIONS.filter(q => q.dimIndex === dimIdx);
+                let totalScore = 0;
+                dimQs.forEach(q => {
+                    totalScore += calculateScoreValue(userAnswers[q.globalIndex], q.type);
+                });
+                const avgScore = Number((totalScore / dimQs.length).toFixed(2));
+                return {
+                    id: dim.id,
+                    name: dim.name,
+                    shortName: dim.shortName,
+                    itemCount: dimQs.length,
+                    totalScore,
+                    maxScore: dimQs.length * 4,
+                    avgScore,
+                    focus: dim.focus,
+                    smaSubjects: dim.smaSubjects,
+                    majors: dim.majors
+                };
+            });
+
+            // Urutkan berdasarkan rata-rata tertinggi ke terendah (agar adil antar dimensi dengan jumlah butir berbeda)
+            const sortedResults = [...dimensionResults].sort((a, b) => {
+                if (b.avgScore !== a.avgScore) return b.avgScore - a.avgScore;
+                return b.totalScore - a.totalScore;
+            });
+
+            const scoresMap = {};
+            dimensionResults.forEach(d => {
+                scoresMap[d.id] = d.avgScore;
+            });
+
+            const record = {
+                id: "AR-" + Date.now(),
+                timestamp: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+                isoDate: new Date().toISOString(),
+                nama: currentStudent.nama,
+                nisn: currentStudent.nisn,
+                kelas: currentStudent.kelas,
+                sekolah: currentStudent.sekolah,
+                top1: sortedResults[0].name,
+                top2: sortedResults[1].name,
+                top3: sortedResults[2].name,
+                scores: scoresMap,
+                rankedDetails: sortedResults,
+                synced: false
+            };
+
+            // Simpan ke localStorage (Offline-First)
+            saveResultToLocal(record);
+            activeResultRecord = record;
+
+            // Tampilkan halaman hasil
+            renderResultView(record);
+
+            // Coba sinkronisasi ke Google Sheets jika online & URL dikonfigurasi
+            syncPendingData(true);
+        }
+
+        /**
+         * 7. RENDER KARTU HASIL & GRAFIK OKTAGON
+         */
+        function renderResultView(record) {
+            document.getElementById("quiz-intro-card").classList.add("hidden");
+            document.getElementById("quiz-active-card").classList.add("hidden");
+            document.getElementById("quiz-result-section").classList.remove("hidden");
+
+            document.getElementById("res-nama").textContent = record.nama;
+            document.getElementById("res-meta").textContent = `NISN: ${record.nisn} • Kelas ${record.kelas} • ${record.sekolah} • ${record.timestamp}`;
+            document.getElementById("res-top-badge").textContent = record.rankedDetails[0].shortName;
+
+            // Render Top 3 Cards
+            const topContainer = document.getElementById("top-dimensions-container");
+            const rankBadges = [
+                { label: "Peringkat #1 (Dominan Utama)", badgeClass: "bg-purple-700 text-white" },
+                { label: "Peringkat #2 (Pendukung Kuat)", badgeClass: "bg-indigo-600 text-white" },
+                { label: "Peringkat #3 (Alternatif Potensial)", badgeClass: "bg-violet-500 text-white" }
+            ];
+
+            topContainer.innerHTML = record.rankedDetails.slice(0, 3).map((item, idx) => `
+                <div class="neu-card p-4 sm:p-5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold ${rankBadges[idx].badgeClass}">
+                            ${rankBadges[idx].label}
+                        </span>
+                        <span class="font-display font-extrabold text-sm text-purple-900">
+                            Rata-rata: ${item.avgScore.toFixed(2)} / 4.00 <span class="text-xs font-normal text-purple-700">(Skor: ${item.totalScore}/${item.maxScore})</span>
+                        </span>
+                    </div>
+                    <h4 class="font-display font-extrabold text-base sm:text-lg text-purple-950">${item.name}</h4>
+                    <p class="text-xs text-purple-900/80 leading-relaxed">${item.focus}</p>
+                    <div class="pt-1 border-t border-purple-200/70 space-y-1.5">
+                        <div class="text-xs">
+                            <span class="font-bold text-purple-900">Mapel Pilihan SMA:</span>
+                            <span class="text-purple-800">${item.smaSubjects}</span>
+                        </div>
+                        <div class="text-xs">
+                            <span class="font-bold text-purple-900">Arah Jurusan Kuliah:</span>
+                            <div class="flex flex-wrap gap-1.5 mt-1">
+                                ${item.majors.map(m => `<span class="px-2.5 py-1 rounded-lg bg-white/80 text-purple-900 font-semibold border border-purple-200/70">${m}</span>`).join("")}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            // Render Tabel Rincian Lengkap
+            const tbody = document.getElementById("res-table-body");
+            tbody.innerHTML = record.rankedDetails.map((item, idx) => `
+                <tr class="${idx < 3 ? 'bg-purple-100/50 font-semibold' : ''}">
+                    <td class="py-2.5 px-3">#${idx + 1}</td>
+                    <td class="py-2.5 px-3 font-bold text-purple-950">${item.name}</td>
+                    <td class="py-2.5 px-3 text-center">${item.itemCount}</td>
+                    <td class="py-2.5 px-3 text-center">${item.totalScore} / ${item.maxScore}</td>
+                    <td class="py-2.5 px-3 text-center font-bold text-purple-700">${item.avgScore.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 text-xs">${item.smaSubjects}</td>
+                </tr>
+            `).join("");
+
+            // Render Grafik Oktagon (Radar Chart 8 Dimensi)
+            renderOctagonChart(record);
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderOctagonChart(record) {
+            const ctx = document.getElementById("octagonChart").getContext("2d");
+            if (octagonChartInstance) {
+                octagonChartInstance.destroy();
+            }
+
+            const labels = ANNE_ROE_DIMENSIONS.map(d => d.shortName);
+            const dataValues = ANNE_ROE_DIMENSIONS.map(d => record.scores[d.id] || 0);
+
+            octagonChartInstance = new Chart(ctx, {
+                type: "radar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Skor Rata-Rata Minat",
+                        data: dataValues,
+                        backgroundColor: "rgba(124, 58, 237, 0.25)",
+                        borderColor: "#6D28D9",
+                        borderWidth: 2.5,
+                        pointBackgroundColor: "#FFFFFF",
+                        pointBorderColor: "#6D28D9",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 4,
+                            ticks: {
+                                stepSize: 1,
+                                backdropColor: "transparent",
+                                color: "#6B5E82",
+                                font: { size: 10, weight: "bold" }
+                            },
+                            grid: {
+                                color: "rgba(124, 58, 237, 0.18)"
+                            },
+                            angleLines: {
+                                color: "rgba(124, 58, 237, 0.22)"
+                            },
+                            pointLabels: {
+                                color: "#2E2344",
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11,
+                                    weight: "700"
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            currentDimIndex = 0;
+            document.getElementById("quiz-result-section").classList.add("hidden");
+            document.getElementById("quiz-active-card").classList.add("hidden");
+            document.getElementById("quiz-intro-card").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /**
+         * 8. EKSPOR KARTU HASIL KE PNG, PDF & BAGIKAN
+         */
+        async function exportResultPNG() {
+            const element = document.getElementById("printable-result-card");
+            showToast("Menyiapkan gambar PNG kartu hasil...", "info");
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    backgroundColor: "#EDE9F8",
+                    useCORS: true
+                });
+                const link = document.createElement("a");
+                const fileName = `Hasil_Minat_AnneRoe_${(activeResultRecord?.nama || "Siswa").replace(/\s+/g, "_")}.png`;
+                link.download = fileName;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                showToast("Kartu hasil berhasil diunduh sebagai PNG!", "success");
+            } catch (err) {
+                showToast("Gagal membuat file PNG. Silakan coba lagi.", "error");
+            }
+        }
+
+        async function exportResultPDF() {
+            const element = document.getElementById("printable-result-card");
+            showToast("Menyiapkan dokumen PDF...", "info");
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    backgroundColor: "#FFFFFF",
+                    useCORS: true
+                });
+                const imgData = canvas.toDataURL("image/png");
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF("p", "mm", "a4");
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, "PNG", 0, 5, pdfWidth, Math.min(pdfHeight, 285));
+                const fileName = `Laporan_Minat_AnneRoe_${(activeResultRecord?.nama || "Siswa").replace(/\s+/g, "_")}.pdf`;
+                pdf.save(fileName);
+                showToast("Laporan PDF berhasil dicetak/diunduh!", "success");
+            } catch (err) {
+                showToast("Gagal membuat dokumen PDF.", "error");
+            }
+        }
+
+        function shareResult() {
+            if (!activeResultRecord) return;
+            const summaryText = `Hasil Tes Minat Karier (Teori Anne Roe)\nNama: ${activeResultRecord.nama} (${activeResultRecord.kelas})\n1. ${activeResultRecord.top1}\n2. ${activeResultRecord.top2}\n3. ${activeResultRecord.top3}\nCek arah masa depanmu di ArahKarier.id!`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: "Hasil Tes Minat Karier Anne Roe",
+                    text: summaryText
+                }).catch(() => {});
+            } else {
+                // Fallback penyalinan clipboard sesuai standar iframe
+                const textarea = document.createElement("textarea");
+                textarea.value = summaryText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+                showToast("Ringkasan hasil berhasil disalin ke papan klip (clipboard)!", "success");
+            }
+        }
+
+        /**
+         * 9. RENDER HALAMAN TEORI (8 KARTU OKUPASI)
+         */
+        function renderTeoriCards() {
+            const grid = document.getElementById("teori-cards-grid");
+            grid.innerHTML = ANNE_ROE_DIMENSIONS.map((dim, idx) => `
+                <div class="neu-card p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
+                            Kelompok #${idx + 1}
+                        </span>
+                        <span class="text-xs font-semibold text-purple-600">${dim.items.length} Butir Instrumen</span>
+                    </div>
+                    <h4 class="font-display font-extrabold text-lg text-purple-950">${dim.name}</h4>
+                    <p class="text-xs sm:text-sm text-purple-900/80 leading-relaxed">${dim.focus}</p>
+                    <div class="neu-inset p-3.5 rounded-2xl space-y-2">
+                        <div class="text-xs">
+                            <span class="font-bold text-purple-900 block mb-0.5">Mata Pelajaran Pilihan SMA:</span>
+                            <span class="text-purple-800">${dim.smaSubjects}</span>
+                        </div>
+                        <div class="text-xs">
+                            <span class="font-bold text-purple-900 block mb-1">Arah Program Studi Perguruan Tinggi:</span>
+                            <ul class="list-disc list-inside text-purple-900/85 space-y-0.5">
+                                ${dim.majors.map(m => `<li>${m}</li>`).join("")}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        /**
+         * 10. PENYIMPANAN HYBRID OFFLINE-FIRST (localStorage) & SINKRONISASI GOOGLE SHEETS
+         */
+        function getStoredResults() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveAllResults(list) {
+            localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(list));
+            updateNetworkStatus();
+        }
+
+        function saveResultToLocal(record) {
+            const list = getStoredResults();
+            list.unshift(record);
+            saveAllResults(list);
+        }
+
+        function updateNetworkStatus() {
+            const isOnline = navigator.onLine;
+            const dot = document.getElementById("network-dot");
+            const label = document.getElementById("network-label");
+            const mobileInd = document.getElementById("mobile-net-indicator");
+            const pendingBadge = document.getElementById("pending-sync-badge");
+
+            const list = getStoredResults();
+            const pendingCount = list.filter(r => !r.synced).length;
+
+            if (isOnline) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                label.textContent = "Online";
+                mobileInd.className = "w-3 h-3 rounded-full bg-emerald-500";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                label.textContent = "Offline (Lokal)";
+                mobileInd.className = "w-3 h-3 rounded-full bg-amber-500";
+            }
+
+            if (pendingCount > 0) {
+                pendingBadge.textContent = `${pendingCount} Belum Sync`;
+                pendingBadge.classList.remove("hidden");
+            } else {
+                pendingBadge.classList.add("hidden");
+            }
+        }
+
+        function saveGasUrl() {
+            const url = document.getElementById("gas-url-input").value.trim();
+            localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+            showToast("URL Google Apps Script berhasil disimpan.", "success");
+        }
+
+        async function syncPendingData(silent = false) {
+            const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || "";
+            const list = getStoredResults();
+            const pendingItems = list.filter(item => !item.synced);
+
+            if (!navigator.onLine) {
+                if (!silent) showToast("Perangkat sedang offline. Data tetap aman tersimpan di penyimpanan lokal.", "warning");
+                return;
+            }
+
+            if (!gasUrl) {
+                if (!silent) showToast("URL Google Apps Script belum dikonfigurasi pada Dasbor Admin.", "info");
+                return;
+            }
+
+            if (pendingItems.length === 0) {
+                if (!silent) showToast("Seluruh data sudah tersinkronisasi dengan Google Sheets.", "success");
+                return;
+            }
+
+            let syncedCount = 0;
+            for (const item of pendingItems) {
+                try {
+                    await fetch(gasUrl, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(item)
+                    });
+                    item.synced = true;
+                    syncedCount++;
+                } catch (err) {
+                    console.error("Sync error:", err);
+                }
+            }
+
+            saveAllResults(list);
+            if (isAdminUnlocked) renderAdminDashboard();
+            if (syncedCount > 0) {
+                showToast(`${syncedCount} data hasil tes berhasil disinkronkan ke Google Sheets!`, "success");
+            }
+        }
+
+        /**
+         * 11. PROFIL RIWAYAT SISWA & DASBOR ADMIN (.xlsx EXPORT)
+         */
+        function switchProfileTab(tab) {
+            const isSiswa = tab === "siswa";
+            document.getElementById("profile-tab-siswa").classList.toggle("hidden", !isSiswa);
+            document.getElementById("profile-tab-admin").classList.toggle("hidden", isSiswa);
+
+            document.getElementById("tab-btn-siswa").classList.toggle("active", isSiswa);
+            document.getElementById("tab-btn-admin").classList.toggle("active", !isSiswa);
+
+            if (isSiswa) {
+                renderStudentHistory();
+            } else if (isAdminUnlocked) {
+                renderAdminDashboard();
+            }
+        }
+
+        function renderStudentHistory() {
+            const list = getStoredResults();
+            const container = document.getElementById("student-history-list");
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="neu-card p-8 text-center col-span-full space-y-3">
+                        <div class="w-12 h-12 rounded-2xl neu-inset mx-auto flex items-center justify-center text-purple-600">
+                            <i data-lucide="folder-open" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-purple-950">Belum Ada Riwayat Tes</h4>
+                        <p class="text-xs text-purple-800/80 max-w-md mx-auto">
+                            Anda belum mengerjakan instrumen tes minat karier di perangkat ini. Mulai tes sekarang untuk melihat profil karier Anda.
+                        </p>
+                        <button onclick="navigateTo('tes')" class="neu-btn-primary px-5 py-2.5 text-xs font-bold">
+                            Mulai Tes Minat
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = list.map(item => `
+                <div class="neu-card-white p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="font-display font-extrabold text-base text-purple-950">${item.nama}</h4>
+                            <p class="text-xs text-purple-800/75">Kelas ${item.kelas} • ${item.sekolah}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.synced ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${item.synced ? 'Tersinkron' : 'Tersimpan Lokal'}
+                        </span>
+                    </div>
+                    <div class="neu-inset p-3 rounded-xl text-xs space-y-1">
+                        <div><span class="font-bold text-purple-900">1. Dominan:</span> ${item.top1}</div>
+                        <div><span class="font-bold text-purple-900">2. Pendukung:</span> ${item.top2}</div>
+                        <div><span class="font-bold text-purple-900">3. Alternatif:</span> ${item.top3}</div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-purple-700">${item.timestamp}</span>
+                        <button onclick="viewSavedResult('${item.id}')" class="neu-btn px-3.5 py-2 text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 text-purple-600"></i> Buka Kartu Hasil
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function viewSavedResult(recordId) {
+            const list = getStoredResults();
+            const found = list.find(r => r.id === recordId);
+            if (!found) return;
+            activeResultRecord = found;
+            navigateTo("tes");
+            renderResultView(found);
+        }
+
+        function unlockAdmin(e) {
+            e.preventDefault();
+            const pin = document.getElementById("admin-pin-input").value;
+            if (pin === "123456") {
+                isAdminUnlocked = true;
+                document.getElementById("admin-login-box").classList.add("hidden");
+                document.getElementById("admin-dashboard-content").classList.remove("hidden");
+                document.getElementById("gas-url-input").value = localStorage.getItem(STORAGE_KEY_GAS_URL) || "";
+                renderAdminDashboard();
+                showToast("Berhasil masuk ke Dasbor Admin.", "success");
+            } else {
+                showToast("PIN Admin tidak valid. Gunakan PIN default: 123456", "error");
+            }
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            document.getElementById("admin-pin-input").value = "";
+            document.getElementById("admin-dashboard-content").classList.add("hidden");
+            document.getElementById("admin-login-box").classList.remove("hidden");
+        }
+
+        function renderAdminDashboard() {
+            const list = getStoredResults();
+            const syncedCount = list.filter(r => r.synced).length;
+            const pendingCount = list.length - syncedCount;
+
+            // Hitung minat paling banyak muncul sebagai Top 1
+            const freq = {};
+            list.forEach(r => {
+                freq[r.top1] = (freq[r.top1] || 0) + 1;
+            });
+            let popular = "-";
+            let maxCount = 0;
+            Object.entries(freq).forEach(([k, v]) => {
+                if (v > maxCount) {
+                    maxCount = v;
+                    popular = k.split(" ")[0];
+                }
+            });
+
+            document.getElementById("admin-stat-total").textContent = list.length;
+            document.getElementById("admin-stat-synced").textContent = syncedCount;
+            document.getElementById("admin-stat-pending").textContent = pendingCount;
+            document.getElementById("admin-stat-popular").textContent = popular;
+
+            renderAdminTable();
+        }
+
+        function renderAdminTable() {
+            const list = getStoredResults();
+            const query = (document.getElementById("admin-search").value || "").toLowerCase();
+            const filterKelas = document.getElementById("admin-filter-kelas").value;
+
+            const filtered = list.filter(item => {
+                const matchQuery = item.nama.toLowerCase().includes(query) ||
+                                   item.sekolah.toLowerCase().includes(query) ||
+                                   item.top1.toLowerCase().includes(query);
+                const matchKelas = !filterKelas || item.kelas === filterKelas;
+                return matchQuery && matchKelas;
+            });
+
+            const tbody = document.getElementById("admin-table-body");
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-purple-800/70">Tidak ada data responden yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td class="py-2.5 px-2 font-bold text-purple-950">
+                        ${item.nama}
+                        <span class="block text-[10px] font-normal text-purple-700">${item.timestamp}</span>
+                    </td>
+                    <td class="py-2.5 px-2">
+                        ${item.kelas}
+                        <span class="block text-[10px] text-purple-700">${item.sekolah}</span>
+                    </td>
+                    <td class="py-2.5 px-2 font-semibold text-purple-800">${item.top1}</td>
+                    <td class="py-2.5 px-2">${item.top2}</td>
+                    <td class="py-2.5 px-2 text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.synced ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${item.synced ? 'Cloud OK' : 'Lokal'}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-2 text-right whitespace-nowrap">
+                        <button onclick="viewSavedResult('${item.id}')" class="p-1.5 text-purple-700 hover:bg-purple-200/50 rounded-lg" title="Lihat Detail">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteRecord('${item.id}')" class="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg" title="Hapus Data">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function deleteRecord(recordId) {
+            const updated = getStoredResults().filter(r => r.id !== recordId);
+            saveAllResults(updated);
+            renderAdminDashboard();
+            showToast("Data responden telah dihapus.", "info");
+        }
+
+        /**
+         * 12. EKSPOR LAPORAN REKAPITULASI EXCEL (.xlsx) UNTUK ADMIN
+         */
+        function exportAdminExcel() {
+            const list = getStoredResults();
+            if (list.length === 0) {
+                showToast("Belum ada data responden untuk diekspor ke Excel.", "warning");
+                return;
+            }
+
+            const rows = list.map((r, index) => ({
+                "No": index + 1,
+                "ID Tes": r.id,
+                "Waktu Pengisian": r.timestamp,
+                "Nama Siswa": r.nama,
+                "NISN": r.nisn,
+                "Kelas": r.kelas,
+                "Asal Sekolah": r.sekolah,
+                "Minat Dominan 1": r.top1,
+                "Minat Dominan 2": r.top2,
+                "Minat Dominan 3": r.top3,
+                "Skor Service": r.scores["Service"],
+                "Skor Business Contact": r.scores["Business Contact"],
+                "Skor Organization": r.scores["Organization"],
+                "Skor Technology": r.scores["Technology"],
+                "Skor Outdoors": r.scores["Outdoors"],
+                "Skor Science": r.scores["Science"],
+                "Skor General Culture": r.scores["General Culture"],
+                "Skor Arts & Entertainment": r.scores["Arts and Entertainment"],
+                "Status Sinkronisasi": r.synced ? "Tersinkronisasi" : "Lokal"
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Minat Anne Roe");
+
+            const fileName = `Rekap_Minat_Karier_AnneRoe_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+            showToast("File rekapitulasi Excel (.xlsx) berhasil diunduh!", "success");
+        }
+
+        /**
+         * 13. SALIN KODE APPS SCRIPT
+         */
+        function copyAppsScript() {
+            const codeText = document.getElementById("apps-script-code").innerText;
+            const textarea = document.createElement("textarea");
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+            showToast("Kode Google Apps Script berhasil disalin!", "success");
+        }
+    </script>
+</body>
+</html>
